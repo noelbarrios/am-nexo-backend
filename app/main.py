@@ -18,7 +18,7 @@ from app.core.errors import (
     handle_impulsa_error,
     handle_validation_error,
 )
-from app.routers import auth, tasks
+from app.routers import auth, tasks, social_accounts
 
 
 # ==========================================
@@ -69,6 +69,7 @@ app.add_middleware(
 # ==========================================
 app.include_router(auth.router, prefix="", tags=["Autenticación"])
 app.include_router(tasks.router, prefix="", tags=["Tareas"])
+app.include_router(social_accounts.router, prefix="", tags=["Cuentas Sociales"])
 
 
 @app.get("/health")
