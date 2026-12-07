@@ -1,0 +1,6 @@
+{
+  "name": "AM NEXO",
+  "description": "Conectamos esfuerzo y recompensa. Plataforma fintech latinoamericana de tareas en redes sociales y Apoyo Mutuo P2P.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
