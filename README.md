@@ -1,14 +1,18 @@
-# IMPULSA Backend v3.0.0
+# AM NEXO Backend v3.0.0
 
 ## 📋 Descripción del Proyecto
 
-**IMPULSA** es una fintech cubana que permite a los usuarios ganar dinero real completando tareas de engagement en redes sociales (dar like, comentar, seguir, compartir) y mediante un sistema de referidos multinivel.
+**AM NEXO** es una fintech latinoamericana que permite a los usuarios ganar dinero real completando tareas de engagement en redes sociales (dar like, comentar, seguir) y mediante un sistema de referidos multinivel. Su núcleo es el "Apoyo Mutuo" (P2P), desbloqueable al completar tareas diarias.
 
-**Usuario final:** Cubanos de 15-35 años sin experiencia bancaria previa.
-**Modelo de negocio:** Plataforma toma 20% de comisión, usuario recibe 80%.
+**Usuario final:** Latinoamericanos de 15-35 años.
+**Modelo de negocio:** Plataforma de economía colaborativa y micro-tareas.
 **Estado actual:** Beta cerrada (solo por código de invitación).
 
----
+## 🏗️ Arquitectura Técnica
+- **Backend:** FastAPI (Python 3.12)
+- **Base de datos:** PostgreSQL 16 (via asyncpg)
+- **Caché/Rate-limiting:** Redis 7
+- **Autenticación:** JWT + 2FA (PIN de 4 dígitos)
 
 ## 🏗️ Arquitectura Técnica
 

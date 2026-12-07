@@ -1,14 +1,14 @@
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white text-gray-900">
+    <main className="min-h-screen bg-white text-gray-900 font-sans">
       {/* Navbar */}
       <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 bg-gradient-to-br from-blue-600 to-green-500 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-lg">I</span>
+            <div className="flex items-baseline gap-1">
+              <span className="text-2xl font-black text-blue-600">AM</span>
+              <span className="text-2xl font-black text-green-500">NEXO</span>
             </div>
-            <span className="text-xl font-bold">IMPULSA</span>
           </div>
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
             <a href="#como-funciona" className="hover:text-blue-600 transition-colors">Cómo funciona</a>
@@ -40,14 +40,11 @@ export default function Home() {
           </div>
 
           <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-6">
-            Gana dinero con tus
-            <span className="block bg-gradient-to-r from-blue-600 to-green-500 bg-clip-text text-transparent">
-              redes sociales
-            </span>
+            Conectamos <span className="text-blue-600">esfuerzo</span> y <span className="text-green-500">recompensa</span>
           </h1>
 
           <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto mb-10">
-            Tareas simples que toman segundos. Sin experiencia. Sin inversión. Disponible en <strong>web, móvil y escritorio</strong>.
+            La plataforma de apoyo mutuo para Latinoamérica. Gana dinero real completando tareas simples en tus redes sociales.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -62,15 +59,15 @@ export default function Home() {
           <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-sm text-gray-500">
             <div className="flex items-center gap-2">
               <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
-              Retiros en USDT, LTC o BTC
+              Retiros en Cripto y Transferencias
             </div>
             <div className="flex items-center gap-2">
               <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
-              Pagos por QvaPay
+              Disponible en Web, iOS y Android
             </div>
             <div className="flex items-center gap-2">
               <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
-              Funciona offline
+              Funciona con conexión limitada
             </div>
           </div>
         </div>
@@ -106,7 +103,7 @@ export default function Home() {
                 <span className="text-white font-bold text-xl">3</span>
               </div>
               <h3 className="text-2xl font-bold mb-3">Gana y retira</h3>
-              <p className="text-gray-600">Completa tareas, acumula saldo y retira cuando quieras. Sin mínimos, sin esperas.</p>
+              <p className="text-gray-600">Completa tareas, acumula saldo y retira cuando quieras a tu billetera favorita.</p>
             </div>
           </div>
         </div>
@@ -116,16 +113,16 @@ export default function Home() {
       <section id="beneficios" className="py-24 bg-gray-50">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">¿Por qué IMPULSA?</h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">Pensada para Cuba, diseñada para todos.</p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">¿Por qué AM NEXO?</h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">Pensada para Latinoamérica, diseñada para todos.</p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               { title: "Multiplataforma", desc: "Accede desde web, móvil o escritorio. Tu cuenta funciona igual en todos.", icon: "M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" },
-              { title: "Modo offline", desc: "Internet inestable no es problema. Las tareas se guardan en tu dispositivo.", icon: "M5 13l4 4L19 7" },
-              { title: "Retiros flexibles", desc: "Recibe en USDT, LTC, BTC o por QvaPay. Tú eliges cómo cobrar.", icon: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" },
-              { title: "Seguridad real", desc: "PIN de 2 factores, dispositivos vinculados y cifrado de extremo a extremo.", icon: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" },
+              { title: "Modo Offline", desc: "Conexión inestable no es problema. Las tareas se guardan y sincronizan después.", icon: "M5 13l4 4L19 7" },
+              { title: "Retiros Flexibles", desc: "Recibe en USDT, LTC, BTC o transferencias locales. Tú eliges cómo cobrar.", icon: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" },
+              { title: "Seguridad Real", desc: "PIN de 2 factores, dispositivos vinculados y cifrado de extremo a extremo.", icon: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" },
             ].map((b, i) => (
               <div key={i} className="bg-white p-6 rounded-xl border border-gray-100 hover:border-blue-200 hover:shadow-lg transition-all">
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
@@ -222,7 +219,7 @@ export default function Home() {
         <div className="max-w-4xl mx-auto px-6 text-center">
           <h2 className="text-4xl md:text-5xl font-bold mb-6">¿Listo para empezar?</h2>
           <p className="text-xl text-gray-600 mb-10">
-            Miles de cubanos ya están ganando con IMPULSA. Te esperamos.
+            Miles de latinoamericanos ya están ganando con AM NEXO. Te esperamos.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button className="px-10 py-4 bg-blue-600 text-white rounded-xl text-lg font-bold hover:bg-blue-700 transition-all shadow-lg hover:shadow-xl">
@@ -240,14 +237,12 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid md:grid-cols-4 gap-8 mb-12">
             <div>
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-9 h-9 bg-gradient-to-br from-blue-600 to-green-500 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">I</span>
-                </div>
-                <span className="text-xl font-bold">IMPULSA</span>
+              <div className="flex items-baseline gap-1 mb-4">
+                <span className="text-2xl font-black text-blue-500">AM</span>
+                <span className="text-2xl font-black text-green-400">NEXO</span>
               </div>
               <p className="text-gray-400 text-sm">
-                Gana dinero con tus redes sociales. Simple, rápido, seguro.
+                Conectamos esfuerzo y recompensa. La red de apoyo mutuo para Latinoamérica.
               </p>
             </div>
             <div>
@@ -276,7 +271,7 @@ export default function Home() {
             </div>
           </div>
           <div className="border-t border-gray-800 pt-8 text-center text-gray-500 text-sm">
-            <p>&copy; 2026 IMPULSA · Hecho con ❤️ en La Habana, Cuba</p>
+            <p>&copy; 2026 AM NEXO · Hecho con ❤️ para Latinoamérica</p>
           </div>
         </div>
       </footer>
