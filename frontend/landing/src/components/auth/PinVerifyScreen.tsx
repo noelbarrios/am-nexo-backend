@@ -4,13 +4,9 @@ import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../services/apiClient';
 import { AuthLayout } from './AuthLayout';
 
-interface PinVerifyScreenProps {
-  onToast: (type: 'success' | 'error' | 'info', message: string) => void;
-}
-
 const KEYPAD_NUMBERS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
-export const PinVerifyScreen: React.FC<PinVerifyScreenProps> = ({ onToast }) => {
+export const PinVerifyScreen: React.FC = () => {
   const { pendingEmail, verifyLoginPin, setStep } = useAuth();
   const [pin, setPin] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -23,7 +19,6 @@ export const PinVerifyScreen: React.FC<PinVerifyScreenProps> = ({ onToast }) => 
       setSubmitting(true);
       try {
         await verifyLoginPin(pinValue);
-        onToast('success', '¡Bienvenido a AM NEXO!');
       } catch (err) {
         setPin('');
         if (err instanceof ApiError) {
@@ -38,7 +33,7 @@ export const PinVerifyScreen: React.FC<PinVerifyScreenProps> = ({ onToast }) => 
         setSubmitting(false);
       }
     },
-    [onToast, setStep, submitting, verifyLoginPin],
+    [setStep, submitting, verifyLoginPin],
   );
 
   const handleDigit = useCallback(

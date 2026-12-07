@@ -1,13 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertCircle, Check, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../services/apiClient';
+import { usePageMeta } from '../../utils/pageMeta';
 import { evaluatePassword, validateEmail } from '../../utils/validation';
 import { AuthLayout } from './AuthLayout';
-
-interface RegisterScreenProps {
-  onToast: (type: 'success' | 'error' | 'info', message: string) => void;
-}
 
 const LATAM_COUNTRIES = [
   { code: 'CO', country: 'Colombia', timezone: 'America/Bogota' },
@@ -21,8 +19,9 @@ const LATAM_COUNTRIES = [
   { code: 'DO', country: 'República Dominicana', timezone: 'America/Santo_Domingo' },
 ];
 
-export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onToast }) => {
-  const { registerUser, setStep } = useAuth();
+export const RegisterScreen: React.FC = () => {
+  const { registerUser } = useAuth();
+  usePageMeta('Crear cuenta — AM NEXO', 'Regístrate en AM NEXO con tu código de invitación.');
   const [invitationCode, setInvitationCode] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -76,7 +75,6 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onToast }) => {
         country,
         timezone,
       });
-      onToast('success', 'Cuenta creada. Verifica tu correo con el código de 6 dígitos.');
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMessage(err.message);
@@ -248,13 +246,12 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onToast }) => {
 
         <div className="pt-4 border-t border-slate-100 text-center text-sm text-slate-600">
           ¿Ya tienes cuenta?{' '}
-          <button
-            type="button"
-            onClick={() => setStep('login')}
+          <Link
+            to="/login"
             className="font-semibold text-[#0066CC] hover:underline py-1"
           >
             Inicia sesión
-          </button>
+          </Link>
         </div>
       </form>
     </AuthLayout>

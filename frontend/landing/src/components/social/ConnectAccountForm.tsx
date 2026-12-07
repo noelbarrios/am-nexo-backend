@@ -10,13 +10,14 @@ import {
   type AccountAge,
   type SocialAccount,
 } from '../../types/socialAccounts';
+import type { ToastType } from '../../utils/toastQueue';
 import { formatPlatformName, PlatformIcon } from '../ui/PlatformIcon';
 
 interface ConnectAccountFormProps {
   existingAccounts: SocialAccount[];
   onConnected: () => Promise<void>;
   onCancel: () => void;
-  onToast: (type: 'success' | 'error' | 'info', message: string) => void;
+  onToast: (type: ToastType, message: string) => void;
 }
 
 const PREVIEW_BADGE_STYLES: Record<string, string> = {

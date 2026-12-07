@@ -19,6 +19,7 @@ import {
   formatAllowedActionsEs,
   type SocialAccount,
 } from '../../types/socialAccounts';
+import type { ToastType } from '../../utils/toastQueue';
 import { formatPlatformName, PlatformIcon } from '../ui/PlatformIcon';
 
 interface SocialAccountsListProps {
@@ -26,7 +27,7 @@ interface SocialAccountsListProps {
   loading: boolean;
   onRefresh: () => Promise<void>;
   onOpenConnect: () => void;
-  onToast: (type: 'success' | 'error' | 'info', message: string) => void;
+  onToast: (type: ToastType, message: string) => void;
 }
 
 function getLevelBadgeStyles(color: string): string {
@@ -98,7 +99,7 @@ export const SocialAccountsList: React.FC<SocialAccountsListProps> = ({
     try {
       const res = await unlinkSocialAccount(unlinkTarget.id);
       await onRefresh();
-      onToast('info', res.message || 'Cuenta desvinculada. Cooldown de 48 horas aplicado.');
+      onToast('warning', res.message || 'Cuenta desvinculada. Cooldown de 48 horas aplicado.');
       setUnlinkTarget(null);
     } catch (err) {
       onToast(

@@ -3,54 +3,151 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useState } from 'react';
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { LoginScreen } from './components/auth/LoginScreen';
 import { PinVerifyScreen } from './components/auth/PinVerifyScreen';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { RegisterScreen } from './components/auth/RegisterScreen';
 import { SetupPinScreen } from './components/auth/SetupPinScreen';
 import { SplashScreen } from './components/auth/SplashScreen';
 import { VerifyEmailScreen } from './components/auth/VerifyEmailScreen';
-import { AppShell } from './components/dashboard/AppShell';
-import { ToastContainer, type ToastMessage } from './components/ui/Toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
 
-function AppRouter() {
-  const { step } = useAuth();
-  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const AppShell = lazy(() =>
+  import('./components/dashboard/AppShell').then((m) => ({ default: m.AppShell })),
+);
 
-  const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  }, []);
+const LoginRoute: React.FC = () => {
+  const { user, isLoadingSession, splashDurationMs, step, challengeToken } = useAuth();
 
-  const pushToast = useCallback(
-    (type: ToastMessage['type'], message: string) => {
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts([{ id, type, message }]);
-      setTimeout(() => {
-        dismissToast(id);
-      }, 3600);
-    },
-    [dismissToast],
-  );
+  if (isLoadingSession) {
+    return <SplashScreen durationMs={splashDurationMs} />;
+  }
 
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  if (step === 'login_pin' && challengeToken) {
+    return <PinVerifyScreen />;
+  }
+
+  return <LoginScreen />;
+};
+
+const GuestAuthRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, isLoadingSession, splashDurationMs } = useAuth();
+
+  if (isLoadingSession) {
+    return <SplashScreen durationMs={splashDurationMs} />;
+  }
+
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <>{children}</>;
+};
+
+const RouteFallback: React.FC = () => (
+  <div className="min-h-screen bg-[#F9FAFB] flex items-center justify-center p-6">
+    <div className="w-8 h-8 rounded-full border-2 border-[#0066CC] border-t-transparent animate-spin" />
+  </div>
+);
+
+function AppRoutes() {
   return (
-    <>
-      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
-      {step === 'splash' && <SplashScreen />}
-      {step === 'login' && <LoginScreen onToast={pushToast} />}
-      {step === 'login_pin' && <PinVerifyScreen onToast={pushToast} />}
-      {step === 'register' && <RegisterScreen onToast={pushToast} />}
-      {step === 'verify_email' && <VerifyEmailScreen onToast={pushToast} />}
-      {step === 'setup_pin' && <SetupPinScreen onToast={pushToast} />}
-      {step === 'authenticated' && <AppShell onToast={pushToast} />}
-    </>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        {/* Rutas públicas */}
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginRoute />} />
+        <Route
+          path="/register"
+          element={
+            <GuestAuthRoute>
+              <RegisterScreen />
+            </GuestAuthRoute>
+          }
+        />
+        <Route
+          path="/verify-email"
+          element={
+            <GuestAuthRoute>
+              <VerifyEmailScreen />
+            </GuestAuthRoute>
+          }
+        />
+        <Route
+          path="/setup-pin"
+          element={
+            <GuestAuthRoute>
+              <SetupPinScreen />
+            </GuestAuthRoute>
+          }
+        />
+
+        {/* Rutas protegidas (requieren autenticación por cookie httpOnly) */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tasks"
+          element={
+            <ProtectedRoute>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/social-accounts"
+          element={
+            <ProtectedRoute>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/history"
+          element={
+            <ProtectedRoute>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/wallet"
+          element={
+            <ProtectedRoute>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 404 */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppRouter />
-    </AuthProvider>
+    <BrowserRouter>
+      <ToastProvider>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </ToastProvider>
+    </BrowserRouter>
   );
 }

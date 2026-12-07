@@ -1,16 +1,15 @@
 import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Loader2, MailCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../services/apiClient';
+import { usePageMeta } from '../../utils/pageMeta';
 import { validateOtpCode } from '../../utils/validation';
 import { AuthLayout } from './AuthLayout';
 
-interface VerifyEmailScreenProps {
-  onToast: (type: 'success' | 'error' | 'info', message: string) => void;
-}
-
-export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ onToast }) => {
-  const { pendingEmail, verifyEmailCode, setStep } = useAuth();
+export const VerifyEmailScreen: React.FC = () => {
+  const { pendingEmail, verifyEmailCode } = useAuth();
+  usePageMeta('Verificar correo — AM NEXO');
   const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
   const [errorMessage, setErrorMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -22,7 +21,6 @@ export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ onToast })
     setSubmitting(true);
     try {
       await verifyEmailCode(code);
-      onToast('success', 'Correo verificado. Ahora configura tu PIN de 4 dígitos.');
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMessage(err.message);
@@ -134,14 +132,13 @@ export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ onToast })
         </button>
 
         <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-          <button
-            type="button"
-            onClick={() => setStep('register')}
+          <Link
+            to="/register"
             className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-[#1A1A2E] py-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Cambiar correo</span>
-          </button>
+          </Link>
           <span className="text-slate-500">Revisa spam si no aparece</span>
         </div>
       </div>

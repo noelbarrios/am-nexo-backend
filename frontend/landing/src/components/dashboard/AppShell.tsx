@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AtSign,
   CheckSquare,
@@ -8,6 +9,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { apiClient, ApiError } from '../../services/apiClient';
 import { listSocialAccounts } from '../../services/socialAccounts';
 import type {
@@ -19,20 +21,69 @@ import type {
 } from '../../types/api';
 import type { SocialAccount } from '../../types/socialAccounts';
 import { readOfflineCache, writeOfflineCache } from '../../utils/offlineCache';
-import { ConnectAccountForm } from '../social/ConnectAccountForm';
-import { SocialAccountsList } from '../social/SocialAccountsList';
+import { usePageMeta } from '../../utils/pageMeta';
 import { BrandLogo } from '../ui/BrandLogo';
-import { HomeDashboard } from './HomeDashboard';
 import { LogoutConfirmModal } from './LogoutConfirmModal';
 import { TaskDetailModal } from './TaskDetailModal';
-import { TaskHistoryView } from './TaskHistoryView';
-import { TasksView } from './TasksView';
-import { WalletView } from './WalletView';
+
+const HomeDashboard = lazy(() =>
+  import('./HomeDashboard').then((m) => ({ default: m.HomeDashboard })),
+);
+const TasksView = lazy(() =>
+  import('./TasksView').then((m) => ({ default: m.TasksView })),
+);
+const TaskHistoryView = lazy(() =>
+  import('./TaskHistoryView').then((m) => ({ default: m.TaskHistoryView })),
+);
+const WalletView = lazy(() =>
+  import('./WalletView').then((m) => ({ default: m.WalletView })),
+);
+const SocialAccountsList = lazy(() =>
+  import('../social/SocialAccountsList').then((m) => ({ default: m.SocialAccountsList })),
+);
+const ConnectAccountForm = lazy(() =>
+  import('../social/ConnectAccountForm').then((m) => ({ default: m.ConnectAccountForm })),
+);
 
 export type DashboardTab = 'home' | 'tasks' | 'accounts' | 'history' | 'wallet';
 
-interface AppShellProps {
-  onToast: (type: 'success' | 'error' | 'info', message: string) => void;
+const TAB_TO_PATH: Record<DashboardTab, string> = {
+  home: '/dashboard',
+  tasks: '/tasks',
+  accounts: '/social-accounts',
+  history: '/history',
+  wallet: '/wallet',
+};
+
+const TAB_META: Record<DashboardTab, { title: string; description: string }> = {
+  home: {
+    title: 'Inicio — AM NEXO',
+    description: 'Resumen de billetera, progreso diario hacia Apoyo Mutuo P2P y tareas disponibles.',
+  },
+  tasks: {
+    title: 'Tareas — AM NEXO',
+    description: 'Completa tareas verificadas en redes sociales y suma saldo en dólares.',
+  },
+  accounts: {
+    title: 'Cuentas Sociales — AM NEXO',
+    description: 'Administra tus cuentas sociales conectadas y niveles de seguridad.',
+  },
+  history: {
+    title: 'Historial — AM NEXO',
+    description: 'Revisa el estado de verificación de tus tareas enviadas.',
+  },
+  wallet: {
+    title: 'Billetera — AM NEXO',
+    description: 'Consulta tu saldo disponible, pendiente y movimientos de recompensas.',
+  },
+};
+
+function resolveTabFromPath(pathname: string): DashboardTab {
+  if (pathname.startsWith('/tasks')) return 'tasks';
+  if (pathname.startsWith('/social-accounts')) return 'accounts';
+  if (pathname.startsWith('/history')) return 'history';
+  if (pathname.startsWith('/wallet')) return 'wallet';
+  return 'home';
 }
 
 const DEFAULT_BALANCE: WalletBalance = { available: 0, pending: 0, total_earned: 0 };
@@ -43,9 +94,23 @@ const DEFAULT_LIMIT: DailyLimitStatus = {
   max_daily: 3,
 };
 
-export const AppShell: React.FC<AppShellProps> = ({ onToast }) => {
+const ViewLoadingFallback: React.FC = () => (
+  <div className="space-y-4 py-2" aria-busy="true" aria-label="Cargando sección">
+    <div className="h-8 w-48 bg-slate-200/70 rounded-lg animate-pulse" />
+    <div className="h-44 bg-white border border-slate-200 rounded-2xl animate-pulse" />
+  </div>
+);
+
+export const AppShell: React.FC = () => {
   const { user, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState<DashboardTab>('home');
+  const { showToast } = useToast();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const activeTab = useMemo(() => resolveTabFromPath(location.pathname), [location.pathname]);
+  const meta = TAB_META[activeTab];
+  usePageMeta(meta.title, meta.description);
+
   const [accountsMode, setAccountsMode] = useState<'list' | 'connect'>('list');
   const [balance, setBalance] = useState<WalletBalance>(DEFAULT_BALANCE);
   const [dailyLimit, setDailyLimit] = useState<DailyLimitStatus>(DEFAULT_LIMIT);
@@ -113,12 +178,12 @@ export const AppShell: React.FC<AppShellProps> = ({ onToast }) => {
         if (cachedSoc) setSocialAccounts(cachedSoc.data);
         setIsOfflineFallback(true);
       } else if (err instanceof ApiError && err.status !== 401) {
-        onToast('error', err.message);
+        showToast('error', err.message);
       }
     } finally {
       setLoadingData(false);
     }
-  }, [onToast]);
+  }, [showToast]);
 
   useEffect(() => {
     loadDashboardData();
@@ -129,28 +194,38 @@ export const AppShell: React.FC<AppShellProps> = ({ onToast }) => {
     await logout();
     setLoggingOut(false);
     setLogoutModalOpen(false);
-    onToast('info', 'Sesión cerrada correctamente.');
   };
 
-  const handleSelectTab = (tab: DashboardTab) => {
-    setActiveTab(tab);
-    if (tab === 'accounts') {
-      setAccountsMode('list');
-    }
-  };
+  const handleSelectTab = useCallback(
+    (tab: DashboardTab) => {
+      if (tab === 'accounts') {
+        setAccountsMode('list');
+      }
+      navigate(TAB_TO_PATH[tab]);
+    },
+    [navigate],
+  );
 
   if (!user) return null;
 
   const navItems: Array<{
     id: DashboardTab;
     label: string;
+    mobileLabel: string;
+    path: string;
     icon: React.ComponentType<{ className?: string }>;
   }> = [
-    { id: 'home', label: 'Inicio', icon: Home },
-    { id: 'tasks', label: 'Tareas', icon: CheckSquare },
-    { id: 'accounts', label: 'Cuentas', icon: AtSign },
-    { id: 'history', label: 'Historial', icon: History },
-    { id: 'wallet', label: 'Billetera', icon: Wallet },
+    { id: 'home', label: 'Inicio', mobileLabel: 'Inicio', path: '/dashboard', icon: Home },
+    { id: 'tasks', label: 'Tareas', mobileLabel: 'Tareas', path: '/tasks', icon: CheckSquare },
+    {
+      id: 'accounts',
+      label: 'Cuentas Sociales',
+      mobileLabel: 'Cuentas',
+      path: '/social-accounts',
+      icon: AtSign,
+    },
+    { id: 'history', label: 'Historial', mobileLabel: 'Historial', path: '/history', icon: History },
+    { id: 'wallet', label: 'Billetera', mobileLabel: 'Billetera', path: '/wallet', icon: Wallet },
   ];
 
   return (
@@ -158,7 +233,9 @@ export const AppShell: React.FC<AppShellProps> = ({ onToast }) => {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between bg-white border-r border-slate-200 p-6 sticky top-0 h-screen">
         <div>
-          <BrandLogo size="md" />
+          <Link to="/dashboard" aria-label="Inicio AM NEXO" className="inline-flex">
+            <BrandLogo size="md" />
+          </Link>
 
           <nav aria-label="Navegación principal" className="mt-8 space-y-1.5">
             {navItems.map((item) => {
@@ -201,8 +278,10 @@ export const AppShell: React.FC<AppShellProps> = ({ onToast }) => {
       </aside>
 
       {/* Mobile Compact Header */}
-      <header className="lg:hidden sticky top-0 z-30 h-13 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 flex items-center justify-between">
-        <BrandLogo size="sm" />
+      <header className="lg:hidden sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 flex items-center justify-between">
+        <Link to="/dashboard" aria-label="Inicio AM NEXO" className="inline-flex">
+          <BrandLogo size="sm" compact />
+        </Link>
         <button
           type="button"
           onClick={() => setLogoutModalOpen(true)}
@@ -217,54 +296,56 @@ export const AppShell: React.FC<AppShellProps> = ({ onToast }) => {
       {/* Main Content */}
       <main className="flex-1 min-w-0 px-4 py-6 pb-24 sm:px-8 lg:px-10 lg:py-8 lg:pb-10">
         <div className="max-w-5xl mx-auto">
-          {activeTab === 'home' && (
-            <HomeDashboard
-              user={user}
-              balance={balance}
-              dailyLimit={dailyLimit}
-              availableTasks={availableTasks}
-              socialAccounts={socialAccounts}
-              loading={loadingData}
-              isOfflineFallback={isOfflineFallback}
-              onSelectTask={setSelectedTask}
-              onNavigateTab={handleSelectTab}
-            />
-          )}
-
-          {activeTab === 'tasks' && (
-            <TasksView
-              tasks={availableTasks}
-              dailyLimit={dailyLimit}
-              loading={loadingData}
-              onSelectTask={setSelectedTask}
-            />
-          )}
-
-          {activeTab === 'accounts' &&
-            (accountsMode === 'connect' ? (
-              <ConnectAccountForm
-                existingAccounts={socialAccounts}
-                onConnected={loadDashboardData}
-                onCancel={() => setAccountsMode('list')}
-                onToast={onToast}
-              />
-            ) : (
-              <SocialAccountsList
-                accounts={socialAccounts}
+          <Suspense fallback={<ViewLoadingFallback />}>
+            {activeTab === 'home' && (
+              <HomeDashboard
+                user={user}
+                balance={balance}
+                dailyLimit={dailyLimit}
+                availableTasks={availableTasks}
+                socialAccounts={socialAccounts}
                 loading={loadingData}
-                onRefresh={loadDashboardData}
-                onOpenConnect={() => setAccountsMode('connect')}
-                onToast={onToast}
+                isOfflineFallback={isOfflineFallback}
+                onSelectTask={setSelectedTask}
+                onNavigateTab={handleSelectTab}
               />
-            ))}
+            )}
 
-          {activeTab === 'history' && (
-            <TaskHistoryView historyTasks={historyTasks} loading={loadingData} />
-          )}
+            {activeTab === 'tasks' && (
+              <TasksView
+                tasks={availableTasks}
+                dailyLimit={dailyLimit}
+                loading={loadingData}
+                onSelectTask={setSelectedTask}
+              />
+            )}
 
-          {activeTab === 'wallet' && (
-            <WalletView balance={balance} movements={movements} loading={loadingData} />
-          )}
+            {activeTab === 'accounts' &&
+              (accountsMode === 'connect' ? (
+                <ConnectAccountForm
+                  existingAccounts={socialAccounts}
+                  onConnected={loadDashboardData}
+                  onCancel={() => setAccountsMode('list')}
+                  onToast={showToast}
+                />
+              ) : (
+                <SocialAccountsList
+                  accounts={socialAccounts}
+                  loading={loadingData}
+                  onRefresh={loadDashboardData}
+                  onOpenConnect={() => setAccountsMode('connect')}
+                  onToast={showToast}
+                />
+              ))}
+
+            {activeTab === 'history' && (
+              <TaskHistoryView historyTasks={historyTasks} loading={loadingData} />
+            )}
+
+            {activeTab === 'wallet' && (
+              <WalletView balance={balance} movements={movements} loading={loadingData} />
+            )}
+          </Suspense>
         </div>
       </main>
 
@@ -287,7 +368,7 @@ export const AppShell: React.FC<AppShellProps> = ({ onToast }) => {
               }`}
             >
               <Icon className="w-5 h-5" aria-hidden="true" />
-              <span>{item.label}</span>
+              <span>{item.mobileLabel}</span>
             </button>
           );
         })}
@@ -299,7 +380,7 @@ export const AppShell: React.FC<AppShellProps> = ({ onToast }) => {
         dailyRemaining={dailyLimit.remaining}
         onClose={() => setSelectedTask(null)}
         onSubmitted={loadDashboardData}
-        onToast={onToast}
+        onToast={showToast}
       />
 
       <LogoutConfirmModal
@@ -311,3 +392,5 @@ export const AppShell: React.FC<AppShellProps> = ({ onToast }) => {
     </div>
   );
 };
+
+export default AppShell;

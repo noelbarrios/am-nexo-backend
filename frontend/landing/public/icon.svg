@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="116" fill="#0066CC"/>
+  <rect x="38" y="38" width="436" height="436" rx="88" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="6"/>
+  <!-- Letter A -->
+  <path
+    d="M84 352L152 160H198L266 352H222L208 308H142L128 352H84ZM153 272H197L175 204L153 272Z"
+    fill="#FFFFFF"
+  />
+  <!-- Letter M -->
+  <path
+    d="M276 352V160H320L356 266L392 160H436V352H396V230L370 304H342L316 230V352H276Z"
+    fill="#FFFFFF"
+  />
+  <!-- Green NEXO accent bar & nexus node -->
+  <rect x="84" y="386" width="292" height="24" rx="12" fill="#00C853"/>
+  <circle cx="416" cy="398" r="18" fill="#00C853"/>
+</svg>

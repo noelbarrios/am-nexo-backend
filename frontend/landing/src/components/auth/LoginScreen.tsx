@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../services/apiClient';
+import { usePageMeta } from '../../utils/pageMeta';
 import { validateEmail } from '../../utils/validation';
 import { AuthLayout } from './AuthLayout';
 
-interface LoginScreenProps {
-  onToast: (type: 'success' | 'error' | 'info', message: string) => void;
-}
-
-export const LoginScreen: React.FC<LoginScreenProps> = ({ onToast }) => {
-  const { loginStep1, setStep } = useAuth();
+export const LoginScreen: React.FC = () => {
+  const { loginStep1 } = useAuth();
+  usePageMeta('Iniciar sesión — AM NEXO', 'Accede de forma segura a tu cuenta de AM NEXO.');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -38,7 +37,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onToast }) => {
     setSubmitting(true);
     try {
       await loginStep1(email, password);
-      onToast('info', 'Paso 1 verificado. Ingresa tu PIN de seguridad.');
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMessage(err.message);
@@ -137,14 +135,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onToast }) => {
         </button>
 
         <div className="pt-4 border-t border-slate-100 text-center text-sm text-slate-600">
-          ¿Tienes código de invitación?{' '}
-          <button
-            type="button"
-            onClick={() => setStep('register')}
+          ¿No tienes cuenta?{' '}
+          <Link
+            to="/register"
             className="font-semibold text-[#0066CC] hover:underline py-1"
           >
             Crear cuenta
-          </button>
+          </Link>
         </div>
       </form>
     </AuthLayout>

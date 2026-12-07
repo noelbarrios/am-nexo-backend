@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ShieldCheck, Users, Wallet } from 'lucide-react';
 import { BrandLogo } from '../ui/BrandLogo';
 
@@ -23,7 +24,9 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({ title, subtitle, childre
         />
 
         <div className="relative z-10">
-          <BrandLogo size="md" inverted />
+          <Link to="/" aria-label="Volver a la página principal de AM NEXO" className="inline-flex">
+            <BrandLogo size="md" inverted />
+          </Link>
           <p className="mt-10 text-3xl font-bold leading-tight tracking-tight max-w-md text-balance">
             Conectamos esfuerzo y recompensa en toda Latinoamérica
           </p>
@@ -69,7 +72,9 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({ title, subtitle, childre
       <main className="flex-1 lg:col-span-7 flex flex-col justify-center px-5 py-8 sm:px-10 lg:px-16">
         <div className="w-full max-w-md mx-auto">
           <div className="lg:hidden mb-8">
-            <BrandLogo size="md" />
+            <Link to="/" aria-label="Volver a la página principal de AM NEXO" className="inline-flex">
+              <BrandLogo size="md" />
+            </Link>
           </div>
 
           <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-sm">

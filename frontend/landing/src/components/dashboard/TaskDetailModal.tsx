@@ -4,6 +4,7 @@ import { apiClient, ApiError } from '../../services/apiClient';
 import type { TaskItem } from '../../types/api';
 import { getTaskInstructions, getTaskReward, getTaskTitle, formatTaskAction } from '../../utils/taskLabels';
 import { formatCurrencyUSD } from '../../utils/validation';
+import type { ToastType } from '../../utils/toastQueue';
 import { formatPlatformName, PlatformIcon } from '../ui/PlatformIcon';
 
 interface TaskDetailModalProps {
@@ -11,7 +12,7 @@ interface TaskDetailModalProps {
   dailyRemaining: number;
   onClose: () => void;
   onSubmitted: () => Promise<void>;
-  onToast: (type: 'success' | 'error' | 'info', message: string) => void;
+  onToast: (type: ToastType, message: string) => void;
 }
 
 export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({

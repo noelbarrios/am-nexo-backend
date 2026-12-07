@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../services/apiClient';
+import { usePageMeta } from '../../utils/pageMeta';
 import { validatePin } from '../../utils/validation';
 import { AuthLayout } from './AuthLayout';
 
-interface SetupPinScreenProps {
-  onToast: (type: 'success' | 'error' | 'info', message: string) => void;
-}
-
-export const SetupPinScreen: React.FC<SetupPinScreenProps> = ({ onToast }) => {
-  const { setupPin2FA } = useAuth();
+export const SetupPinScreen: React.FC = () => {
+  const { setupPin2FA, setupToken } = useAuth();
+  usePageMeta('Configurar PIN — AM NEXO');
   const [pin, setPin] = useState('');
   const [pinConfirm, setPinConfirm] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -35,7 +34,6 @@ export const SetupPinScreen: React.FC<SetupPinScreenProps> = ({ onToast }) => {
     setSubmitting(true);
     try {
       await setupPin2FA(pin, pinConfirm);
-      onToast('success', '¡PIN configurado! Ya estás dentro de AM NEXO.');
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMessage(err.message);
@@ -53,6 +51,15 @@ export const SetupPinScreen: React.FC<SetupPinScreenProps> = ({ onToast }) => {
       subtitle="Este PIN de 4 dígitos protege tus retiros y el acceso a tu cuenta."
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {!setupToken && (
+          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+            Para configurar tu PIN primero debes crear una cuenta o iniciar sesión.{' '}
+            <Link to="/login" className="font-semibold text-[#0066CC] hover:underline">
+              Ir a iniciar sesión
+            </Link>
+          </div>
+        )}
+
         {errorMessage && (
           <div
             role="alert"
