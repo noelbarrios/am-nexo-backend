@@ -3,15 +3,27 @@ IMPULSA Backend - Punto de entrada principal.
 Arquitectura: asyncpg + schema.sql (funciones PL/pgSQL).
 Sin ORM. La lógica de negocio vive en la base de datos.
 """
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+import asyncpg
 from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.db import init_pool, close_pool
-from app.routers import auth
+from app.core.errors import (
+    ImpulsaError,
+    handle_db_error,
+    handle_impulsa_error,
+    handle_validation_error,
+)
+from app.routers import auth, tasks
 
 
+# ==========================================
+# Ciclo de vida de la aplicación
+# ==========================================
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Se ejecuta al arrancar y al cerrar la app."""
@@ -30,7 +42,19 @@ app = FastAPI(
     redoc_url="/redoc" if settings.DEBUG else None,
 )
 
+
+# ==========================================
+# Manejadores de excepciones (¡CRÍTICO!)
+# ==========================================
+# Sin estos handlers, ImpulsaError se convierte en 500 genérico.
+app.add_exception_handler(ImpulsaError, handle_impulsa_error)
+app.add_exception_handler(asyncpg.PostgresError, handle_db_error)
+app.add_exception_handler(RequestValidationError, handle_validation_error)
+
+
+# ==========================================
 # CORS (frontend Cloudflare Pages → backend VPS)
+# ==========================================
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -39,11 +63,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+# ==========================================
 # Rutas
-# ⚠️ IMPORTANTE: El router de auth de Claude YA incluye el prefijo /auth internamente.
-# Por eso aquí usamos prefix="" para no duplicarlo.
-# Si usáramos prefix="/auth", las URLs quedarían como /auth/auth/register (duplicado).
+# ==========================================
 app.include_router(auth.router, prefix="", tags=["Autenticación"])
+app.include_router(tasks.router, prefix="", tags=["Tareas"])
 
 
 @app.get("/health")
